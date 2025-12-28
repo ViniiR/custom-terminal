@@ -1,0 +1,14 @@
+[
+{
+  "directory": "/home/vinii/Documents/projects/aweterm",
+  "command": "/nix/store/kks0nbx2riwry5qsx0qr87qr0lswmhzi-gcc-wrapper-14.3.0/bin/gcc  -I/home/vinii/Documents/projects/aweterm/include -std=gnu2x -o CMakeFiles/aweterm.dir/awe.c.o -c /home/vinii/Documents/projects/aweterm/awe.c",
+  "file": "/home/vinii/Documents/projects/aweterm/awe.c",
+  "output": "CMakeFiles/aweterm.dir/awe.c.o"
+},
+{
+  "directory": "/home/vinii/Documents/projects/aweterm",
+  "command": "/nix/store/kks0nbx2riwry5qsx0qr87qr0lswmhzi-gcc-wrapper-14.3.0/bin/gcc  -I/home/vinii/Documents/projects/aweterm/include -std=gnu2x -o CMakeFiles/aweterm.dir/src/window.c.o -c /home/vinii/Documents/projects/aweterm/src/window.c",
+  "file": "/home/vinii/Documents/projects/aweterm/src/window.c",
+  "output": "CMakeFiles/aweterm.dir/src/window.c.o"
+}
+]
