@@ -1,3 +1,0 @@
-/home/vinii/Documents/projects/aweterm/build/CMakeFiles/aweterm.dir
-/home/vinii/Documents/projects/aweterm/build/CMakeFiles/edit_cache.dir
-/home/vinii/Documents/projects/aweterm/build/CMakeFiles/rebuild_cache.dir

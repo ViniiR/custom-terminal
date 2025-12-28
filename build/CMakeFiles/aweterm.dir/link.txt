@@ -1,1 +1,0 @@
-/nix/store/kks0nbx2riwry5qsx0qr87qr0lswmhzi-gcc-wrapper-14.3.0/bin/gcc -Wl,--dependency-file=CMakeFiles/aweterm.dir/link.d CMakeFiles/aweterm.dir/awe.c.o CMakeFiles/aweterm.dir/src/config.c.o CMakeFiles/aweterm.dir/src/pseudo_tty.c.o CMakeFiles/aweterm.dir/src/window.c.o -o aweterm  /nix/store/2yvh4kwhfd65dcd3r6y6bgdwclfndvzr-libX11-1.8.12/lib/libX11.so -lXft -lfreetype
