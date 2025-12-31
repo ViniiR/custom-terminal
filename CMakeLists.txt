@@ -25,25 +25,28 @@ if(NOT X11_FOUND)
 endif()
 
 pkg_check_modules(XFT REQUIRED xft)
+pkg_check_modules(HARFBUZZ REQUIRED harfbuzz)
+
+# target_compile_options(${PROJECT_NAME} PRIVATE ${HARFBUZZ_CFLAGS_OTHER})
 
 # Add precompiler definitions like that:
 # add_definitions(-DSOME_DEFINITION)
 
 add_executable(${PROJECT_NAME} ${SOURCES})
 
-# Add more include directories if needed
-# target_include_directories(main PUBLIC "${CMAKE_SOURCE_DIR}/src")
 target_include_directories(
     ${PROJECT_NAME}
     PRIVATE ${INCLUDE_DIR}
     PRIVATE ${X11_INCLUDE_DIR}
     PRIVATE ${XFT_INCLUDE_DIRS}
+    PRIVATE ${HARFBUZZ_INCLUDE_DIRS}
 )
 
 target_link_libraries(
     ${PROJECT_NAME}
     PRIVATE ${X11_LIBRARIES}
     PRIVATE ${XFT_LIBRARIES}
+    PRIVATE ${HARFBUZZ_LIBRARIES}
 )
 
 # If you have precompiled headers you can add them like this

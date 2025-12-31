@@ -34,7 +34,7 @@ void load_config(Display *dp, Window window, GC gc) {
         .font = {
             //TODO: true being equivalent to config.font != null
             .name = true ? "CaskaydiaCove Nerd Font Mono" : "Monospace",
-            .size = true ? 16 : 16,
+            .size = true ? 14 : 16,
         }
     }; // clang-format on
 

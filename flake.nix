@@ -29,12 +29,15 @@
             buildInputs = with pkgs; [
                 gcc
                 cmake
+                pkg-config
                 args.clang-tools-21.legacyPackages.${system}.clang-tools
+
                 xorg.libX11.dev
                 xorg.libXft
                 xorg.libXinerama
-                pkg-config
-                pango
+                harfbuzz
+                glib
+                freetype
             ];
 
             shellHook = ''

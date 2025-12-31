@@ -1,8 +1,6 @@
 #include "X11/Xft/Xft.h"
 #include "X11/Xlib.h"
-#include "fontconfig/fontconfig.h"
 #include "sys/select.h"
-#include <iso646.h>
 #include <limits.h>
 #include <pty.h>
 #include <stdbool.h>
@@ -14,12 +12,43 @@
 #include <unistd.h>
 
 #include "lib/config.h"
+#include "lib/font_rendering.h"
 #include "lib/window.h"
 
-int32_t utf8decode(const char *s, uint32_t *out_cp);
-size_t read_from_pty(void);
+typedef struct Cell {
+    uint32_t codepoint;
+} Cell;
+
+typedef struct TerminalCursor {
+    uint32_t x;
+    uint32_t y;
+} TerminalCursor;
+
+static Cell *cells;
+static TerminalCursor cursor;
+static uint32_t rows = 20;
+static uint32_t columns = 80;
 
 static int32_t masterfd;
+
+size_t read_from_pty(void);
+void set_cell(uint32_t x, uint32_t y, uint32_t codepoint);
+void handle_codepoint(uint32_t codepoint);
+
+void render_rows(XftTextRenderer renderer) {
+    for (int i = 0; i < rows; i++) {
+        char *row = malloc(columns * sizeof(uint32_t) + 1);
+        char *row_ptr = row;
+        for (int j = 0; j < rows; j++) {
+            char *col = malloc(rows * sizeof(uint32_t) + 1);
+            row_ptr += cells[i * columns].codepoint;
+            free(col);
+        }
+        *row_ptr = '\0';
+        render_text(row_ptr, renderer);
+        free(row);
+    }
+}
 
 int main(int argc, char *argv[]) {
     if (forkpty(&masterfd, NULL, NULL, NULL) == 0) {
@@ -27,6 +56,8 @@ int main(int argc, char *argv[]) {
         perror("execlp");
         exit(EXIT_FAILURE);
     }
+
+    cells = malloc(sizeof(Cell) * rows * columns);
 
     bool running = true;
     fd_set fdset;
@@ -58,9 +89,10 @@ int main(int argc, char *argv[]) {
         select(masterfd + 1, &fdset, NULL, NULL, NULL);
         if (FD_ISSET(masterfd, &fdset)) {
             read_from_pty();
-            static char *text = "TODO: === -> console read from pty";
-            XftDrawStringUtf8(renderer.draw, &renderer.color, renderer.font, 0,
-                              20, (FcChar8 *)text, strlen(text));
+            // FIXME: only renders once
+            // static char *text = "TODO: === -> console read from pty";
+            // render_text(text, renderer);
+            render_rows(renderer);
         }
 
         XNextEvent(xorg.display, &event);
@@ -74,28 +106,15 @@ int main(int argc, char *argv[]) {
     }
 
     XDestroyWindow(xorg.display, xorg.window);
+    XftDrawDestroy(renderer.draw);
+    XftFontClose(xorg.display, renderer.font);
+    XftUnlockFace(renderer.font);
     XCloseDisplay(xorg.display);
+    // hb_font_destroy(hb_font);
+
+    free(cells);
 
     return EXIT_SUCCESS;
-}
-
-int32_t utf8decode(const char *s, uint32_t *out_cp) {
-    unsigned char c = s[0];
-    if (c < 0x80) {
-        *out_cp = c;
-        return 1;
-    } else if ((c << 5) == 0x6) {
-        *out_cp = ((c & 0x1F) << 6 | (s[1] & 0x3F));
-        return 2;
-    } else if ((c >> 4) == 0xE) {
-        *out_cp = ((c & 0x0F) << 12 | ((s[1] & 0x3F) << 6) | s[2] & 0x3F);
-        return 3;
-    } else if ((c >> 3) == 0x1E) {
-        *out_cp = ((c & 0x07) << 18 | ((s[1] & 0x3F) << 12) |
-                   ((s[2] & 0x3F) << 2) | s[3] & 0x3F);
-        return 4;
-    }
-    return -1;
 }
 
 size_t read_from_pty(void) {
@@ -112,6 +131,7 @@ size_t read_from_pty(void) {
         if (len == -1 || len > buflen) {
             break;
         }
+        handle_codepoint(codepoint);
         iter += len;
     }
 
@@ -121,4 +141,13 @@ size_t read_from_pty(void) {
     buflen -= iter;
 
     return nbytes;
+}
+
+void set_cell(uint32_t x, uint32_t y, uint32_t codepoint) {
+    cells[x * columns + y].codepoint = codepoint;
+}
+
+void handle_codepoint(uint32_t codepoint) {
+    set_cell(cursor.x, cursor.y, codepoint);
+    cursor.x++;
 }
